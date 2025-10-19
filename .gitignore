@@ -1,0 +1,36 @@
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+*.so
+
+# Virtual environments
+venv/
+env/
+*.egg-info/
+
+# IDE/editor configs
+.vscode/
+.idea/
+*.swp
+
+# OS-specific
+.DS_Store
+Thumbs.db
+
+# Audio files (if generated)
+*.wav
+*.mp3
+*.flac
+
+# Model checkpoints or large binaries
+checkpoints/
+*.pt
+*.ckpt
+
+# Logs and temp files
+*.log
+*.tmp
+
+# OneDrive sync artifacts (just in case)
+*.lnk
+*.tmp.driveupload

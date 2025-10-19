@@ -1,0 +1,145 @@
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 Cartoon Voice Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🎬 Cartoon Voice Generator</h1>
+            <p class="subtitle">Create expressive character voices with moods & backgrounds</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Step 1: Character Selection -->
+            <section class="card">
+                <h2>Step 1: Choose Your Character</h2>
+                <div class="character-grid">
+                    {% for name, voice_id in characters.items() %}
+                    <label class="radio-card">
+                        <input type="radio" name="character" value="{{ name }}" {% if loop.first %}checked{% endif %}>
+                        <div class="radio-content">
+                            <span class="character-icon">🎭</span>
+                            <span class="character-name">{{ name }}</span>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- Step 2: Enter Dialogue -->
+            <section class="card">
+                <h2>Step 2: Enter Dialogue</h2>
+                <textarea id="dialogueText" 
+                          placeholder="Enter your dialogue here. Use . ! ? or : to separate sentences.&#10;&#10;Example: Bonjour! Je m'appelle Clara. J'adore cuisiner."
+                          rows="4"></textarea>
+                <button id="analyzeBtn" class="btn btn-primary">📝 Analyze Sentences</button>
+            </section>
+
+            <!-- Step 2.5: Optional Story Context (for better AI improvements) -->
+            <section class="card context-card" style="display: none;" id="contextSection">
+                <h2>📖 Story Context (Optional)</h2>
+                <p class="hint">Add context about your scene to help AI create better theatrical directions</p>
+                <textarea id="storyContext" 
+                          placeholder="Example: This is a dramatic scene where a ship is sinking during a storm. The sailors are panicking and trying to survive. The captain is trying to keep everyone calm."
+                          rows="3"></textarea>
+            </section>
+
+            <!-- Step 3: Mood Selection (appears after analysis) -->
+            <section id="moodSection" class="card" style="display: none;">
+                <h2>Step 3: Choose Mood for Each Sentence</h2>
+                <div class="ai-toggle">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="autoImproveToggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="toggle-label">
+                        ✨ Auto-improve custom directions with AI
+                        <small>(Uses local Ollama/Llama to enhance your theatrical directions)</small>
+                    </span>
+                </div>
+                <div id="sentencesList"></div>
+            </section>
+
+            <!-- Step 4: Background Sound -->
+            <section class="card">
+                <h2>Step 4: Background Sound</h2>
+                <div class="background-grid">
+                    {% for key, description in sound_effects.items() %}
+                    <label class="radio-card">
+                        <input type="radio" name="background" value="{{ key }}" {% if key == 'none' %}checked{% endif %}>
+                        <div class="radio-content">
+                            <span class="bg-name">{{ key|capitalize }}</span>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+                
+                <div id="customBgSection" style="display: none; margin-top: 20px;">
+                    <label for="customBackground">Describe your custom sound:</label>
+                    <input type="text" 
+                           id="customBackground" 
+                           placeholder="e.g., Busy restaurant with clinking glasses and chatter">
+                </div>
+            </section>
+
+            <!-- Step 5: Volume Control -->
+            <section class="card">
+                <h2>Step 5: Background Volume</h2>
+                <div class="volume-control">
+                    <label for="volumeSlider">Volume: <span id="volumeValue">-20</span> dB</label>
+                    <input type="range" 
+                           id="volumeSlider" 
+                           min="-30" 
+                           max="-5" 
+                           value="-20" 
+                           step="1">
+                    <div class="volume-labels">
+                        <span>Quiet</span>
+                        <span>Medium</span>
+                        <span>Loud</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Generate Button -->
+            <button id="generateBtn" class="btn btn-generate">
+                <span class="btn-text">🎙️ Generate Voice</span>
+                <span class="btn-loading" style="display: none;">
+                    <span class="spinner"></span> Generating...
+                </span>
+            </button>
+
+            <!-- Progress Section -->
+            <div id="progressSection" style="display: none;">
+                <div class="progress-bar">
+                    <div id="progressFill" class="progress-fill"></div>
+                </div>
+                <p id="progressText" class="progress-text"></p>
+            </div>
+
+            <!-- Result Section -->
+            <section id="resultSection" class="card result-card" style="display: none;">
+                <h2>✨ Your Audio is Ready!</h2>
+                <div class="audio-player">
+                    <audio id="audioPlayer" controls></audio>
+                </div>
+                <div class="result-actions">
+                    <button id="downloadBtn" class="btn btn-download">📥 Download</button>
+                    <button id="generateAnotherBtn" class="btn btn-secondary">🔄 Generate Another</button>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
